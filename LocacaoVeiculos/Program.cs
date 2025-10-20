@@ -1,118 +1,190 @@
 ﻿using LocacaoVeiculos;
+using LocacaoVeiculos.Models;
+using LocacaoVeiculos.Entities;
+using LocacaoVeiculos.Abstract;
+using System.Reflection.Metadata;
 
-Locadora locadora = new Locadora();
-int opcao;
+RentalCompany rentalCompany = new RentalCompany();
+
+List<string> mainOptions = new List<string>()
+{
+    "Menu Clientes",
+    "Menu Veículos",
+    "Menu Locações",
+    "Sair"
+};
+
+List<string> customerOptions = new List<string>()
+{
+    "Cadastrar Cliente",
+    "Listar Cliente",
+    "Atualizar Cliente",
+    "Remover Cliente",
+    "Voltar ao menu principal"
+};
+
+List<string> vehiclesOptions = new List<string>()
+{
+    "Cadastrar Veiculo",
+    "Listar Veiculo",
+    "Atualizar Veiculo",
+    "Remover Veiculo",
+    "Voltar ao menu principal"
+};
+
+List<string> rentalsOptions = new List<string>()
+{
+     "Cadastrar Locação",
+    "Listar Locações",
+    "Atualizar Locação",
+    "Remover Locação",
+    "Voltar ao menu principal"
+};
+
+void CreateCustomer()
+{
+    Console.WriteLine("Informe o nome do cliente:");
+    string name = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe a data de nascimento do cliente:");
+    DateOnly birthDate = DateOnly.Parse(Console.ReadLine() ?? "");
+    Console.WriteLine("Informe o email do cliente:");
+    string email = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe o logradouro do cliente: ");
+    string street = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe o número do endereço do cliente: ");
+    string number = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe o complemento do endereço do cliente: ");
+    string complement = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe o bairro do cliente: ");
+    string neighborhood = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe a cidade do cliente: ");
+    string city = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe o estado do cliente: ");
+    string state = Console.ReadLine() ?? "";
+    Console.WriteLine("Informe o CEP do cliente: ");
+    string zipCode = Console.ReadLine() ?? "";
+
+    var contact = new Contact(email, null);
+    var address = new Address(street, int.Parse(number), neighborhood, zipCode, complement, city, state, "BR");
+
+    Console.WriteLine("Qual tipo de cliente está cadastrando? (1 para PF, 2 para PJ)");
+    int customerType = int.Parse(Console.ReadLine() ?? "1");
+    if (customerType == 1)
+    {
+        Console.WriteLine("Informe o numero da CNH");
+        string cnh = Console.ReadLine() ?? "";
+        Console.WriteLine("Informe o numero do CPF");
+        string cpf = Console.ReadLine() ?? "";
+        var customer = new CostumerPF(name, birthDate, contact, address, cnh, cpf);
+        rentalCompany.Customers.Add(customer);
+    }
+    else 
+    {
+        Console.WriteLine("Informe CNPJ da empresa: ");
+        string cnh = Console.ReadLine() ?? "";
+        Console.WriteLine("Informe o numero do CPF");
+        string cnpj = Console.ReadLine() ?? "";
+        var customer = new CostumerPJ (name, birthDate, contact, address , cnpj);
+        rentalCompany.Customers.Add(customer);
+    }
+}
+
+Person FindCustomerByName(string name)
+{
+    return rentalCompany.Customers.Find(c => c.GetName() == name);
+}
+
+void DeleteCustomer()
+{
+    Console.WriteLine("Informe o nome do cliente a ser removido: ");
+    string name = Console.ReadLine() ?? "";
+    var customer = FindCustomerByName(name);
+    if(customer is not null)
+    {
+        rentalCompany.Customers.Remove(customer);
+        Console.WriteLine("Cliente removido com sucesso");
+    }
+    else
+    {
+        Console.WriteLine("Cliente não encontrado.");
+    }
+}
+
+Person Updatephone()
+{
+    Console.WriteLine("Infome o nome do cliente a ser atualizado: ");
+    string name = Console.ReadLine() ??"";
+    var customer = FindCustomerByName (name);
+    if(customer is not null)
+    {
+        Console.WriteLine("Informe o telefone do cliente: ");
+        string phone = Console.ReadLine()??"";
+        customer.setContactPhone(phone);
+        Console.WriteLine("Telefone atualizado com sucesso");
+    }
+    else
+    {
+        Console.WriteLine("Cliente não encontrado.");
+    }
+    return customer;
+}
+
+void ListCustomers() 
+{
+    Console.WriteLine("=== Lista de Clientes ===");
+    foreach(var customer in rentalCompany.Customers)
+    {
+        Console.WriteLine(customer.ToString());
+    }
+}
+
+void CustomerMenu(int option)
+{
+    switch (option)
+    {
+        case 1:
+            CreateCustomer();
+        break;
+        case 2:
+            ListCustomers();
+        break;
+        case 3:
+            Console.WriteLine(Updatephone());
+            break;
+        case 4:
+            DeleteCustomer();
+        break;
+
+    }
+
+}
 
 do
 {
-    Console.WriteLine(" MENU LOCADORA ");
-    Console.WriteLine("1 - Cadastrar Cliente");
-    Console.WriteLine("2 - Cadastrar Veículo");
-    Console.WriteLine("3 - Alugar Veículo");
-    Console.WriteLine("4 - Listar Clientes");
-    Console.WriteLine("5 - Listar Veículos");
-    Console.WriteLine("6 - Listar Locações");
-    Console.WriteLine("0 - Sair");
-    Console.Write("Escolha uma opção: ");
+    int mainChoice = Menu.Display("===Menu Principal ===", mainOptions);
 
-    opcao = int.Parse(Console.ReadLine());
-
-    switch (opcao)
+    switch (mainChoice)
     {
         case 1:
-            Console.Write("Nome: ");
-            string nome = Console.ReadLine();
-
-            Console.Write("Idade: ");
-            int idade = int.Parse(Console.ReadLine());
-
-            Console.Write("CPF: ");
-            string cpf = Console.ReadLine();
-
-            Cliente cliente = new Cliente(nome, idade, cpf);
-            locadora.CadastrarCliente(cliente);
+            int customerChoice = Menu.Display("===Menu Clientes ===", customerOptions);
+           CustomerMenu(customerChoice);
         break;
 
         case 2:
-            Console.Write("Tipo de veículo (1-Carro, 2-Moto, 3-Caminhão): ");
-            int tipo = int.Parse(Console.ReadLine());
-
-            Console.Write("Modelo: ");
-            string modelo = Console.ReadLine();
-
-            Console.Write("Placa: ");
-            string placa = Console.ReadLine();
-
-            Console.Write("Cor: ");
-            string cor = Console.ReadLine();
-
-            Console.Write("Ano: ");
-            int ano = int.Parse(Console.ReadLine());
-
-            Veiculo veiculo = null;
-
-            switch (tipo)
-            {
-                case 1:
-                    veiculo = new Carro(placa, modelo, cor, ano);
-                break;
-
-                case 2:
-                    veiculo = new Moto(placa, modelo, cor, ano);
-                break;
-
-                case 3:
-                    veiculo = new Caminhao(placa, modelo, cor, ano);
-                break;
-
-                default:
-                    Console.WriteLine("Tipo inválido!");
-                break;
-            }
-
-            if (veiculo != null)
-                locadora.CadastrarVeiculo(veiculo);
+            int vehicleChoice = Menu.Display("===Menu Veiculos ===", vehiclesOptions);
         break;
 
         case 3:
-            locadora.ListarClientes();
-            Console.Write("Escolha o Id do cliente: ");
-            int idCliente = int.Parse(Console.ReadLine());
-            Cliente c = locadora.ObterCliente(idCliente);
-
-            locadora.ListarVeiculos();
-            Console.Write("Escolha o Id do veículo: ");
-            int idVeiculo = int.Parse(Console.ReadLine());
-            Veiculo v = locadora.ObterVeiculo(idVeiculo);
-
-            Console.Write("Quantidade de dias: ");
-            int dias = int.Parse(Console.ReadLine());
-
-            if (c != null && v != null)
-                locadora.RegistrarLocacao(c, v, dias);
-            else
-                Console.WriteLine("Id inválido!");
-            break;
+            int rentalChoice = Menu.Display("===Menu Locações ===", rentalsOptions);
+        break;
 
         case 4:
-            locadora.ListarClientes();
-            break;
-
-        case 5:
-            locadora.ListarVeiculos();
-            break;
-
-        case 6:
-            locadora.ListarLocacoes();
-            break;
-
-        case 0:
-            Console.WriteLine("Saindo");
-            break;
+            Console.WriteLine("Saindo do programa");
+        break;
 
         default:
-            Console.WriteLine("Opção inválida!");
             break;
     }
+}while(true);
 
-} while (opcao != 0);
+
